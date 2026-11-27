@@ -1,0 +1,6 @@
+@Api3Taldea_HostAddress = http://localhost:5299
+
+GET {{Api3Taldea_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
