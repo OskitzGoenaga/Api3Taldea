@@ -1,0 +1,36 @@
+using Api3Taldea.Mapeoak;
+using FluentNHibernate.Cfg;
+using FluentNHibernate.Cfg.Db;
+using NHibernate;
+
+namespace Api3Taldea
+{
+    public static class NHibernateHelper
+    {
+        private static ISessionFactory? _sessionFactory;
+
+        public static string KonexioKatea { get; set; } = string.Empty;
+
+        public static ISessionFactory SessionFactory
+        {
+            get
+            {
+                if (_sessionFactory == null)
+                    _sessionFactory = SessionFactorySortu();
+                return _sessionFactory;
+            }
+        }
+
+        private static ISessionFactory SessionFactorySortu()
+        {
+            return Fluently.Configure()
+                .Database(MySQLConfiguration.Standard
+                    .ConnectionString(KonexioKatea)
+                    .ShowSql())
+                .Mappings(m => m.FluentMappings.AddFromAssemblyOf<LangileaMap>())
+                .BuildSessionFactory();
+        }
+
+        public static NHibernate.ISession OpenSession() => SessionFactory.OpenSession();
+    }
+}
