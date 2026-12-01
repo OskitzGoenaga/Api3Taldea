@@ -8,6 +8,9 @@ var builder = WebApplication.CreateBuilder(args);
 NHibernateHelper.KonexioKatea = builder.Configuration.GetConnectionString("Konexioa")
     ?? throw new InvalidOperationException("Konexioa ez da aurkitu appsettings.json-en.");
 
+// Abiaraztean SessionFactory sortu: SchemaUpdate-k falta diren taulak sortzen ditu
+_ = NHibernateHelper.SessionFactory;
+
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
     {

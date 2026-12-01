@@ -9,7 +9,7 @@ namespace Api3Taldea.Mapeoak
         {
             Table("rolak");
             Id(x => x.Id).Column("id").GeneratedBy.Identity();
-            Map(x => x.Izena).Column("izena").Not.Nullable();
+            Map(x => x.Izena).Column("izena").Length(30).Not.Nullable().Unique();
         }
     }
 }
