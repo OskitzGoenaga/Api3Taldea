@@ -1,6 +1,7 @@
 using Api3Taldea.Dtos;
-using Api3Taldea.Repositorioak;
+using Api3Taldea.Modeloak;
 using Microsoft.AspNetCore.Mvc;
+using NHibernate.Linq;
 
 namespace Api3Taldea.Controllers
 {
@@ -8,14 +9,21 @@ namespace Api3Taldea.Controllers
     [ApiController]
     public class LangileakController : BaseApiController
     {
-        private readonly LangileaRepository _repo = new LangileaRepository();
-
         // GET api/langileak
         [HttpGet]
         public IActionResult GetLangileak()
         {
-            // 1. Repositoriotik entitateak lortu (Langilea, PasswordHash barne)
-            var langileak = _repo.LortuGuztiak();
+            List<Langilea> langileak;
+
+            // 1. Datu basetik langile aktiboak lortu, izenaren arabera ordenatuta
+            using (var session = NHibernateHelper.OpenSession())
+            {
+                langileak = session.Query<Langilea>()
+                    .Where(l => l.Aktibo)          // ezabatutakoak (aktibo = false) ez
+                    .OrderBy(l => l.Izena)
+                    .Fetch(l => l.Rola)            // rola JOIN batekin kargatu (Fetch beti amaieran)
+                    .ToList();                     // sesioa itxi aurretik exekutatu
+            }
 
             // 2. Entitateak DTO bihurtu: PasswordHash ez da APItik ateratzen
             var erantzuna = langileak.Select(l => new LangileaDto
