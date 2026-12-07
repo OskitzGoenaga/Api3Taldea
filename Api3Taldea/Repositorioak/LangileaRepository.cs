@@ -16,5 +16,17 @@ namespace Api3Taldea.Repositorioak
                     .FirstOrDefault();
             }
         }
+
+        public List<Langilea> LortuGuztiak()
+        {
+            using (var session = NHibernateHelper.OpenSession())
+            {
+                return session.Query<Langilea>()
+                    .Where(l => l.Aktibo)          // ezabatutakoak (aktibo = false) ez
+                    .OrderBy(l => l.Izena)
+                    .Fetch(l => l.Rola)            // rola JOIN batekin kargatu (Fetch beti amaieran)
+                    .ToList();                     // sesioa itxi aurretik exekutatu
+            }
+        }
     }
 }
