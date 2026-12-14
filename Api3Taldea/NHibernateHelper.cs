@@ -29,7 +29,6 @@ namespace Api3Taldea
                     .ConnectionString(KonexioKatea)
                     .ShowSql())
                 .Mappings(m => m.FluentMappings.AddFromAssemblyOf<LangileaMap>())
-                // SchemaUpdate: falta diren taulak eta zutabeak sortzen ditu (ez du ezer ezabatzen)
                 .ExposeConfiguration(cfg => new SchemaUpdate(cfg).Execute(false, true))
                 .BuildSessionFactory();
         }
