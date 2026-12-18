@@ -7,6 +7,9 @@ namespace Api3Taldea.Dtos
         [JsonPropertyName("id")]
         public int Id { get; set; }
 
+        [JsonPropertyName("erabiltzailea")]
+        public string Erabiltzailea { get; set; } = string.Empty;
+
         [JsonPropertyName("izena")]
         public string Izena { get; set; } = string.Empty;
 

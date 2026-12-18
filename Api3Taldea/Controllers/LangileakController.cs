@@ -3,6 +3,7 @@ using Api3Taldea.Dtos;
 using Api3Taldea.Modeloak;
 using Api3Taldea.Repositorioak;
 using Microsoft.AspNetCore.Mvc;
+using NHibernate.Linq;
 
 namespace Api3Taldea.Controllers
 {
@@ -54,9 +55,15 @@ namespace Api3Taldea.Controllers
                 if (rola == null)
                     return Error(400, "VALIDATION_ERROR", "Rola ez da existitzen", $"rolId: {dto.RolId}");
 
-                // 3. Objektua sortu (pasahitza BCrypt-ekin, inoiz ez testu arruntean)
+                // 3. Erabiltzailea ez dagoela hartuta begiratu
+                var erabiltzailea = dto.Erabiltzailea.Trim();
+                if (session.Query<Langilea>().Any(l => l.Erabiltzailea == erabiltzailea))
+                    return Error(409, "CONFLICT", "Erabiltzaile hori badago", $"erabiltzailea: {erabiltzailea}");
+
+                // 4. Objektua sortu (pasahitza BCrypt-ekin, inoiz ez testu arruntean)
                 var langilea = new Langilea
                 {
+                    Erabiltzailea = erabiltzailea,
                     Izena = dto.Izena.Trim(),
                     Abizenak = dto.Abizenak.Trim(),
                     Rola = rola,
@@ -65,7 +72,7 @@ namespace Api3Taldea.Controllers
                     Aktibo = true
                 };
 
-                // 4. Gorde eta commit (Id-a MySQL-k sortzen du)
+                // 5. Gorde eta commit (Id-a MySQL-k sortzen du)
                 session.Save(langilea);
                 tx.Commit();
 
@@ -96,6 +103,11 @@ namespace Api3Taldea.Controllers
                 if (rola == null)
                     return Error(400, "VALIDATION_ERROR", "Rola ez da existitzen", $"rolId: {dto.RolId}");
 
+                var erabiltzailea = dto.Erabiltzailea.Trim();
+                if (session.Query<Langilea>().Any(l => l.Erabiltzailea == erabiltzailea && l.Id != id))
+                    return Error(409, "CONFLICT", "Erabiltzaile hori badago", $"erabiltzailea: {erabiltzailea}");
+
+                langilea.Erabiltzailea = erabiltzailea;
                 langilea.Izena = dto.Izena.Trim();
                 langilea.Abizenak = dto.Abizenak.Trim();
                 langilea.Rola = rola;
@@ -133,6 +145,7 @@ namespace Api3Taldea.Controllers
         private static LangileaDto DtoBihurtu(Langilea l) => new()
         {
             Id = l.Id,
+            Erabiltzailea = l.Erabiltzailea,
             Izena = l.Izena,
             Abizenak = l.Abizenak,
             Rola = l.Rola.Izena

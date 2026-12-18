@@ -17,12 +17,24 @@ namespace Api3Taldea.Repositorioak
             }
         }
 
-        public Langilea? IzenezLortu(string izena)
+        public Langilea? Lortu(int id)
         {
             using (var session = NHibernateHelper.OpenSession())
             {
                 return session.Query<Langilea>()
-                    .Where(l => l.Izena == izena && l.Aktibo)
+                    .Where(l => l.Id == id && l.Aktibo)
+                    .Fetch(l => l.Rola)
+                    .ToList()
+                    .FirstOrDefault();
+            }
+        }
+
+        public Langilea? ErabiltzaileazLortu(string erabiltzailea)
+        {
+            using (var session = NHibernateHelper.OpenSession())
+            {
+                return session.Query<Langilea>()
+                    .Where(l => l.Erabiltzailea == erabiltzailea && l.Aktibo)
                     .Fetch(l => l.Rola)
                     .ToList()
                     .FirstOrDefault();

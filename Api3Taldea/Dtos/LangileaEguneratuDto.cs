@@ -6,6 +6,10 @@ namespace Api3Taldea.Dtos
     // PUT api/langileak/{id}: langilea eguneratzeko datuak
     public class LangileaEguneratuDto
     {
+        [JsonPropertyName("erabiltzailea")]
+        [Required, StringLength(50, MinimumLength = 1)]
+        public string Erabiltzailea { get; set; } = string.Empty;
+
         [JsonPropertyName("izena")]
         [Required, StringLength(100, MinimumLength = 1)]
         public string Izena { get; set; } = string.Empty;
